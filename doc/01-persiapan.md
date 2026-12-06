@@ -3,8 +3,8 @@
 Checklist singkat — centang semua sebelum hari demo:
 
 - [ ] Login Checkmarx One berhasil & tahu **tenant** + **region**
-- [ ] OAuth Client dibuat (Client ID + Secret disimpan)
-- [ ] 4 secret sudah diisi di GitHub repo
+- [ ] API Key (atau OAuth Client) milik sendiri dibuat & disimpan
+- [ ] Secret sudah diisi di GitHub repo (3 untuk API Key / 4 untuk OAuth)
 - [ ] Flow 1 (GitHub Import) sudah di-setup & scan pertama selesai
 - [ ] Flow 2 (GitHub Actions) sudah dites sekali & scan masuk ke Checkmarx
 - [ ] Aplikasi lokal jalan: http://localhost:8000 (rentan) & http://localhost:8001 (fix)
@@ -30,16 +30,31 @@ Dari URL saat login Checkmarx One, contoh: `https://sng.ast.checkmarx.net/...`
 > Pakai bagian depan URL yang kamu lihat saat login — itu base URI kamu.
 > **Tenant** = nama tenant yang kamu ketik di halaman login (`CX_TENANT`).
 
-## 2. Buat OAuth Client (untuk GitHub Actions)
+## 2. Buat kredensial untuk GitHub Actions
 
-1. Checkmarx One → ikon **Settings** (gear) → **Identity and Access Management**.
-2. Menu **OAuth Clients** → **Create Client**.
-3. Isi:
-   - **Client ID**: `github-actions-vuln-library-demo`
-   - **Roles**: pilih `ast-scanner` (minimal), atau `ast-admin` kalau tenant trial dan ingin praktis.
-4. **Create** → salin **Client Secret** (hanya tampil sekali!).
+Pilih **salah satu**. Untuk tenant **NFR / dipakai bersama partner lain**, pakai **Opsi A (API Key)**.
 
-> Nama menu bisa sedikit berbeda antar versi. Kalau tidak ketemu, cari "OAuth" di menu Settings.
+### Opsi A — API Key (disarankan)
+API Key otomatis memakai **hak akses akun user kamu**, jadi tidak perlu mengatur
+Role Mapping / Groups, dan project hasil pipeline langsung terlihat di akun kamu.
+
+1. Checkmarx One → ⚙️ **Settings** → **Identity and Access Management** → tab **API Keys**.
+2. **Create API Key** → Note: `github-actions-vuln-library-demo` → isi email notifikasi kamu.
+3. **Create** → **salin key** (hanya tampil sekali).
+
+> ⚠️ **Jangan memakai API Key milik orang lain** yang sudah ada di daftar. Key terikat ke
+> akun pembuatnya: kalau dicabut, pipeline kamu ikut mati, dan aktivitas tercatat atas nama mereka.
+
+### Opsi B — OAuth Client
+1. **Identity and Access Management** → tab **OAuth Clients** → **Create Client**.
+2. **Client ID**: mis. `vuln-library-demo`.
+3. **Role Mapping → CxONE roles**, minimal: `create-project`, `view-projects`, `update-project`,
+   `view-project-params`, `create-scan`, `view-scans`, `view-results`, `view-preset`,
+   (disarankan) `manage-reports`, `view-scm-configuration`. `access-iam` tidak diperlukan.
+   Di tenant partner, cek apakah composite role **`partners_role`** sudah mencakup role tersebut.
+4. **Groups**: masukkan **hanya** ke group perusahaan kamu (group yang sama dengan akun user kamu).
+   Jangan ke group perusahaan lain / group umum seperti `TEST`.
+5. Tab **Secret** → salin secret. Perhatikan **Expiration period** (mis. 100 hari).
 
 ## 3. Isi GitHub Secrets
 
@@ -49,14 +64,17 @@ Dari URL saat login Checkmarx One, contoh: `https://sng.ast.checkmarx.net/...`
 4. Tab **Secrets** → tombol hijau **New repository secret**.
 5. Isi **Name** & **Secret** → **Add secret**. Ulangi untuk ke-4 secret:
 
-| Name (harus persis) | Value |
-|---|---|
-| `CX_BASE_URI` | mis. `https://sng.ast.checkmarx.net` (tanpa `/` di akhir) |
-| `CX_TENANT` | nama tenant |
-| `CX_CLIENT_ID` | Client ID dari langkah 2 |
-| `CX_CLIENT_SECRET` | Client Secret dari langkah 2 |
+| Name (harus persis) | Value | Opsi A (API Key) | Opsi B (OAuth) |
+|---|---|---|---|
+| `CX_BASE_URI` | mis. `https://sng.ast.checkmarx.net` (tanpa `/` di akhir) | ✅ | ✅ |
+| `CX_TENANT` | nama tenant | ✅ | ✅ |
+| `CX_API_KEY` | API Key dari langkah 2 | ✅ | – |
+| `CX_CLIENT_ID` | Client ID dari langkah 2 | – | ✅ |
+| `CX_CLIENT_SECRET` | Client Secret dari langkah 2 | – | ✅ |
 
-6. Hasil akhir: 4 baris secret tampil di daftar (nilainya tersembunyi).
+6. Hasil akhir: 3 secret (Opsi A) atau 4 secret (Opsi B) tampil di daftar.
+
+> Kalau `CX_API_KEY` terisi, workflow memakai API Key. Jangan isi keduanya sekaligus.
 
 > Token GitHub yang dipakai Claude tidak punya izin mengelola secrets, jadi langkah ini
 > **harus kamu lakukan sendiri** lewat UI GitHub.

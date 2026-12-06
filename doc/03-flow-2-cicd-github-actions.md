@@ -29,7 +29,7 @@ File: `.github/workflows/security-scan.yml`
 | Bagian | Isi | Penjelasan |
 |---|---|---|
 | Trigger | `push` ke `develop`, `pull_request` ke `develop`, `workflow_dispatch` | Merge ke develop = push → scan otomatis |
-| Cek kredensial | Kalau secret belum diisi → hanya warning, tidak gagal | Pipeline tidak merah sebelum setup |
+| Cek kredensial | `CX_API_KEY` **atau** `CX_CLIENT_ID`+`CX_CLIENT_SECRET`; kalau belum ada → hanya warning | Pipeline tidak merah sebelum setup |
 | Checkmarx One scan | `checkmarx/ast-github-action@main` | Scan semua engine yang aktif di lisensi |
 | `project_name` | `vuln-library-demo-cicd` | Project terpisah dari Flow 1 |
 | `branch` | nama branch PR / develop | Scan tercatat per branch |
@@ -52,7 +52,7 @@ File: `.github/workflows/security-scan.yml`
 
 ## C. Setup (sekali saja)
 
-1. Isi 4 secret GitHub — lihat [01-persiapan.md §2–3](01-persiapan.md#2-buat-oauth-client-untuk-github-actions).
+1. Buat API Key & isi secret GitHub — lihat [01-persiapan.md §2–3](01-persiapan.md#2-buat-kredensial-untuk-github-actions).
 2. Jalankan kedua versi aplikasi lokal — lihat [§E](#e-menjalankan-2-versi-aplikasi-lokal-port-8000--8001).
 3. **Gladi resik** satu kali seluruh langkah §D, lalu kembalikan `develop` ke kondisi awal (§F).
 

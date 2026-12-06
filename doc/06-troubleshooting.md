@@ -23,7 +23,9 @@
 
 | Masalah | Solusi |
 |---|---|
-| Run hijau tapi tidak ada scan | Secrets belum diisi → lihat warning di run. Isi 4 secret (lihat 01 §3) |
+| Run hijau tapi tidak ada scan | Secrets belum diisi → lihat warning di run. Isi secret (lihat 01 §3) |
+| Error autentikasi pakai API Key | Pastikan key milik akun kamu & belum expired; `CX_BASE_URI` & `CX_TENANT` sesuai |
+| Project pipeline tidak terlihat di akun kamu (OAuth) | OAuth client belum masuk group yang sama dengan akun kamu → atur **Groups** atau pindah ke API Key |
 | Error autentikasi (401/invalid client) | Cek `CX_BASE_URI` sesuai region, `CX_TENANT` benar, OAuth client punya role scanner |
 | Error input action tidak dikenal | Cek README https://github.com/Checkmarx/ast-github-action, sesuaikan input di `security-scan.yml` |
 | Upload SARIF gagal | Tidak fatal (`continue-on-error`). Pastikan repo public atau GitHub Advanced Security aktif |

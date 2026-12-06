@@ -16,7 +16,8 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     env:
-      HAS_CX_SECRETS: ${{ secrets.CX_CLIENT_ID != '' }}
+      # Autentikasi: pakai CX_API_KEY, atau pasangan CX_CLIENT_ID + CX_CLIENT_SECRET
+      HAS_CX_SECRETS: ${{ secrets.CX_API_KEY != '' || secrets.CX_CLIENT_ID != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,7 +25,7 @@ jobs:
       - name: Check scanner credentials
         if: env.HAS_CX_SECRETS != 'true'
         run: |
-          echo "::warning::Scanner secrets are not configured. Add CX_BASE_URI, CX_TENANT, CX_CLIENT_ID and CX_CLIENT_SECRET in Settings > Secrets and variables > Actions."
+          echo "::warning::Scanner secrets are not configured. Add CX_BASE_URI, CX_TENANT and either CX_API_KEY or CX_CLIENT_ID + CX_CLIENT_SECRET in Settings > Secrets and variables > Actions."
 
       - name: Checkmarx One scan
         if: env.HAS_CX_SECRETS == 'true'
@@ -41,6 +42,7 @@ jobs:
           namespace: ${{ github.repository_owner }}
           pr_number: ${{ github.event.number }}
           additional_params: >-
+            ${{ secrets.CX_API_KEY != '' && format('--apikey {0}', secrets.CX_API_KEY) || '' }}
             --report-format sarif,summaryHTML
             --output-path .
             --tags cicd,github-actions
