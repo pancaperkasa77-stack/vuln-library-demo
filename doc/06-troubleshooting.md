@@ -4,7 +4,7 @@
 
 | Masalah | Solusi |
 |---|---|
-| `localhost:8000` tidak bisa dibuka | `docker compose ps` → semua harus *Up*. Kalau tidak: `docker compose up -d` |
+| `localhost:8000` / `8001` tidak bisa dibuka | `docker ps` → gateway harus *Up*. Kalau gateway *Exited*: `docker compose -p pustakaku-vuln up -d --force-recreate gateway` (untuk 8001: dari `.worktrees/fixed`, `APP_PORT=8001 IMAGE_TAG=fixed docker compose -p pustakaku-fixed up -d --force-recreate gateway`) |
 | Tampilan masih versi lama | Hard refresh **Ctrl+F5** |
 | Build Java lama / gagal `SSL peer shut down` | Koneksi ke Maven Central putus-putus. Ulangi `docker compose build core-java` — cache Maven tersimpan, tiap percobaan melanjutkan unduhan |
 | Data review/upload hasil latihan masih ada | `docker compose up -d --force-recreate` |

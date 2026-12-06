@@ -1,10 +1,10 @@
 # 05 — Cara Membuktikan Kerentanan di Aplikasi
 
-Aplikasi: http://localhost:8000 · akun `admin`/`admin123`, `budi`/`budi123`.
+Aplikasi: http://localhost:8000 (rentan) · http://localhost:8001 (fix) · akun `admin`/`admin123`, `budi`/`budi123`.
 Semua langkah di bawah sudah diuji dan berhasil.
 
-> Berlaku untuk kode di `main`/`develop`. Di branch `feature/account-improvements`,
-> no. 1 dan 4 sudah diperbaiki (untuk demo scan comparison).
+> Berlaku untuk port **8000** (`main`/`develop`). Di port **8001** (`fix/sql-injection`)
+> no. 1, 3, 5, 7 (semua SQL Injection) sudah diperbaiki — lihat [03 §D7](03-flow-2-cicd-github-actions.md#d7-buktikan-fix-di-aplikasi-port-8001).
 
 | # | Menu | Celah | Input / langkah | Hasil |
 |---|---|---|---|---|

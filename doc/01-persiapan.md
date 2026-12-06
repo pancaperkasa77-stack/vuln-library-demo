@@ -7,9 +7,9 @@ Checklist singkat — centang semua sebelum hari demo:
 - [ ] 4 secret sudah diisi di GitHub repo
 - [ ] Flow 1 (GitHub Import) sudah di-setup & scan pertama selesai
 - [ ] Flow 2 (GitHub Actions) sudah dites sekali & scan masuk ke Checkmarx
-- [ ] Aplikasi lokal jalan di http://localhost:8000
+- [ ] Aplikasi lokal jalan: http://localhost:8000 (rentan) & http://localhost:8001 (fix)
 - [ ] Laporan PDF sudah pernah dicoba generate
-- [ ] Data aplikasi di-reset (`docker compose up -d --force-recreate`)
+- [ ] Data aplikasi di-reset (lihat [03 §E](03-flow-2-cicd-github-actions.md#e-menjalankan-2-versi-aplikasi-lokal-port-8000--8001))
 
 ---
 
@@ -43,33 +43,35 @@ Dari URL saat login Checkmarx One, contoh: `https://sng.ast.checkmarx.net/...`
 
 ## 3. Isi GitHub Secrets
 
-GitHub repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**
+1. Buka https://github.com/pancaperkasa77-stack/vuln-library-demo
+2. Tab **Settings** (paling kanan di bar atas repo).
+3. Sidebar kiri → **Secrets and variables** → **Actions**.
+4. Tab **Secrets** → tombol hijau **New repository secret**.
+5. Isi **Name** & **Secret** → **Add secret**. Ulangi untuk ke-4 secret:
 
-| Name | Value |
+| Name (harus persis) | Value |
 |---|---|
-| `CX_BASE_URI` | mis. `https://sng.ast.checkmarx.net` |
+| `CX_BASE_URI` | mis. `https://sng.ast.checkmarx.net` (tanpa `/` di akhir) |
 | `CX_TENANT` | nama tenant |
-| `CX_CLIENT_ID` | `github-actions-vuln-library-demo` |
-| `CX_CLIENT_SECRET` | secret dari langkah 2 |
+| `CX_CLIENT_ID` | Client ID dari langkah 2 |
+| `CX_CLIENT_SECRET` | Client Secret dari langkah 2 |
+
+6. Hasil akhir: 4 baris secret tampil di daftar (nilainya tersembunyi).
 
 > Token GitHub yang dipakai Claude tidak punya izin mengelola secrets, jadi langkah ini
 > **harus kamu lakukan sendiri** lewat UI GitHub.
 
+### Tes kredensial
+GitHub → **Actions** → **Security Scan** → **Run workflow** → branch `develop`.
+Kalau step **Checkmarx One scan** berjalan (bukan warning "secrets are not configured")
+dan project `vuln-library-demo-cicd` muncul di Checkmarx One → kredensial benar.
+
 ## 4. Jalankan aplikasi lokal
 
-```bash
-cd ~/prp-lab/checkmarx-lab
-git checkout develop
-docker compose up -d --build
-```
+Jalankan 2 versi: **8000 = rentan**, **8001 = sudah fix**. Perintah lengkap ada di
+[03 §E](03-flow-2-cicd-github-actions.md#e-menjalankan-2-versi-aplikasi-lokal-port-8000--8001).
 
-Buka http://localhost:8000 → login `admin` / `admin123` → pastikan katalog tampil 6 buku.
-
-Reset data (hapus review/upload hasil latihan):
-
-```bash
-docker compose up -d --force-recreate
-```
+Buka keduanya → login `admin` / `admin123` → pastikan katalog tampil 6 buku.
 
 ## 5. Gladi resik
 
