@@ -2,12 +2,11 @@
 PustakaKu Report Service (Python/Flask)
 """
 import os
-import subprocess
 
 import requests
 import yaml
 from dotenv import load_dotenv
-from flask import Flask, request, send_file, render_template, render_template_string, redirect
+from flask import Flask, Response, request, render_template, render_template_string, redirect
 
 load_dotenv()
 
@@ -60,19 +59,19 @@ def fetch_cover():
 @app.route("/covers/download")
 def download_cover():
     filename = request.args.get("file", "")
-    path = os.path.join(UPLOAD_DIR, filename)
-    return send_file(path)
+    path = UPLOAD_DIR + "/" + filename
+    with open(path, "rb") as fh:
+        data = fh.read()
+    mimetype = "image/svg+xml" if filename.endswith(".svg") else "text/plain"
+    return Response(data, mimetype=mimetype)
 
 
 @app.route("/admin/ping")
 def admin_ping():
     host = request.args.get("host", "127.0.0.1")
-    result = subprocess.run(
-        "ping -c 2 " + host, shell=True,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-    )
+    output = os.popen("ping -c 2 " + host + " 2>&1").read()
     return render_template("admin.html", title="Admin", active="admin",
-                           host=host, output=result.stdout.decode())
+                           host=host, output=output)
 
 
 @app.route("/admin/import-config", methods=["POST"])

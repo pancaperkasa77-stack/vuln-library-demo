@@ -46,6 +46,8 @@ jobs:
             --report-format sarif,summaryHTML
             --output-path .
             --tags cicd,github-actions
+            --scs-repo-url ${{ github.server_url }}/${{ github.repository }}
+            --scs-repo-token ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload SARIF to GitHub Security
         if: always() && env.HAS_CX_SECRETS == 'true'
