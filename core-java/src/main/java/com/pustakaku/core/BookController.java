@@ -36,9 +36,9 @@ public class BookController {
 
         String orderBy = SORT_COLUMNS.contains(sort) ? sort : "title";
 
-        String sql = "SELECT id, title, author, year, cover FROM books WHERE title LIKE '%"
-                + q + "%' ORDER BY " + orderBy;
-        List<Map<String, Object>> books = jdbc.queryForList(sql);
+        String sql = "SELECT id, title, author, year, cover FROM books WHERE title LIKE ? ORDER BY "
+                + orderBy;
+        List<Map<String, Object>> books = jdbc.queryForList(sql, "%" + q + "%");
 
         model.addAttribute("q", q);
         model.addAttribute("sort", orderBy);
@@ -47,11 +47,11 @@ public class BookController {
     }
 
     @GetMapping("/books/{id}")
-    public String detail(@PathVariable String id, Model model) {
-        Map<String, Object> book = jdbc.queryForMap("SELECT * FROM books WHERE id = " + id);
+    public String detail(@PathVariable int id, Model model) {
+        Map<String, Object> book = jdbc.queryForMap("SELECT * FROM books WHERE id = ?", id);
         model.addAttribute("book", book);
         model.addAttribute("reviews",
-                jdbc.queryForList("SELECT * FROM reviews WHERE book_id = " + id + " ORDER BY id DESC"));
+                jdbc.queryForList("SELECT * FROM reviews WHERE book_id = ? ORDER BY id DESC", id));
         return "book";
     }
 }
