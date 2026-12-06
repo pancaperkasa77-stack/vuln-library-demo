@@ -4,7 +4,8 @@
 
 | Masalah | Solusi |
 |---|---|
-| `localhost:8000` / `8001` tidak bisa dibuka | `docker ps` → gateway harus *Up*. Kalau gateway *Exited*: `docker compose -p pustakaku-vuln up -d --force-recreate gateway` (untuk 8001: dari `.worktrees/fixed`, `APP_PORT=8001 IMAGE_TAG=fixed docker compose -p pustakaku-fixed up -d --force-recreate gateway`) |
+| `docker` tidak dikenal / `cannot connect to the Docker daemon` | Buka **Docker Desktop** dan tunggu *Engine running*. Kalau perintah `docker` belum dikenal setelah install, tutup lalu buka lagi PowerShell |
+| `localhost:8000` / `8001` tidak bisa dibuka | `docker ps` → gateway harus *Up*. Kalau gateway *Exited*: `docker compose -p pustakaku-vuln up -d --force-recreate gateway` (untuk 8001: dari `.worktrees\fixed`, `$env:APP_PORT="8001"; $env:IMAGE_TAG="fixed"; docker compose -p pustakaku-fixed up -d --force-recreate gateway`) |
 | Tampilan masih versi lama | Hard refresh **Ctrl+F5** |
 | Build Java lama / gagal `SSL peer shut down` | Koneksi ke Maven Central putus-putus. Ulangi `docker compose build core-java` — cache Maven tersimpan, tiap percobaan melanjutkan unduhan |
 | Data review/upload hasil latihan masih ada | `docker compose up -d --force-recreate` |
@@ -38,12 +39,10 @@ gh run list -R pancaperkasa77-stack/vuln-library-demo --limit 5
 gh run view <RUN_ID> -R pancaperkasa77-stack/vuln-library-demo --log-failed
 ```
 
-## VS Code tidak bisa connect ke WSL (error 1006)
+## Membuka project di VS Code
 
-1. Klik **Update** di VS Code → restart.
-2. Terminal Ubuntu: `rm -rf ~/.vscode-server/bin`
-3. `cd ~/prp-lab/checkmarx-lab && code .`
-4. Masih gagal → PowerShell: `wsl --shutdown`, lalu ulangi langkah 3.
+Repo ada langsung di Windows, tidak perlu WSL: **File → Open Folder** →
+`D:\prp-ai\checkmarx_lab`, atau dari PowerShell: `code D:\prp-ai\checkmarx_lab`.
 
 ## Git / GitHub
 

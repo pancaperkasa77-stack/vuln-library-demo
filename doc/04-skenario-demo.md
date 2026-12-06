@@ -12,7 +12,7 @@ Kolom 🗣️ = kalimat yang bisa diucapkan. Estimasi total: **35–45 menit**.
 | Tab 2 | GitHub repo `vuln-library-demo` |
 | Tab 3 | Checkmarx One → project **Flow 1** (`.../vuln-library-demo`) — scan terakhir sudah *Completed* |
 | Tab 4 | Checkmarx One → project **Flow 2** (`vuln-library-demo-cicd`) — baseline `develop` sudah *Completed* |
-| Terminal | `cd ~/prp-lab/checkmarx-lab` |
+| Terminal | PowerShell: `cd D:\prp-ai\checkmarx_lab` |
 
 Pastikan juga: data aplikasi sudah di-reset, PR demo **belum** dibuat, ZIP sudah ada.
 
@@ -82,6 +82,10 @@ Pastikan juga: data aplikasi sudah di-reset, PR demo **belum** dibuat, ZIP sudah
 3. 🗣️ *"Developer tidak perlu memperbaiki 5 tempat — cukup 1 titik paling efektif."*
 
 ## 7 — False Positive Management
+> Pakai project **Flow 1** (`pancaperkasa77-stack/vuln-library-demo`, branch `main`).
+> Di `develop` temuan ini sudah dihapus dari kode (lihat catatan di bawah), jadi di
+> project `vuln-library-demo-cicd` statusnya **Fixed**.
+
 1. Cari temuan SQL Injection yang menunjuk ke parameter **`sort` / `orderBy`** di
    `BookController.search()`.
 2. Jelaskan: nilai `sort` **sudah divalidasi whitelist** (`title`, `author`, `year`)
@@ -96,6 +100,21 @@ Pastikan juga: data aplikasi sudah di-reset, PR demo **belum** dibuat, ZIP sudah
 > Kalau Checkmarx tidak melaporkan `sort` (karena engine sudah mengenali whitelist),
 > pakai temuan lain yang kamu anggap tidak relevan, mis. *Hardcoded Password* di
 > `data.sql` (hash data seed untuk testing).
+
+**Versi fix di `develop`:** whitelist diganti `switch` yang memilih query lengkap
+sebagai string literal, jadi input `sort` tidak pernah masuk ke SQL sama sekali:
+
+```java
+switch (sort) {
+    case "author": column = "author"; sql = "... ORDER BY author"; break;
+    case "year":   column = "year";   sql = "... ORDER BY year";   break;
+    default:       column = "title";  sql = "... ORDER BY title";
+}
+```
+
+🗣️ *"Whitelist sudah aman, tapi scanner tetap melihat input user mengalir ke query.
+Dengan memilih query literal, alirannya putus total — temuan hilang tanpa perlu
+ditandai Not Exploitable."*
 
 ## 8 — Vulnerability Triage
 Demokan perubahan state pada beberapa temuan:
