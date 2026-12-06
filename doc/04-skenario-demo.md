@@ -7,7 +7,8 @@ Kolom 🗣️ = kalimat yang bisa diucapkan. Estimasi total: **35–45 menit**.
 
 | Tab browser | Isi |
 |---|---|
-| Tab 1 | Aplikasi http://localhost:8000 (sudah login `admin`) |
+| Tab 1 | Aplikasi **rentan** http://localhost:8000 (sudah login `admin`) |
+| Tab 1b | Aplikasi **fix** http://localhost:8001 |
 | Tab 2 | GitHub repo `vuln-library-demo` |
 | Tab 3 | Checkmarx One → project **Flow 1** (`.../vuln-library-demo`) — scan terakhir sudah *Completed* |
 | Tab 4 | Checkmarx One → project **Flow 2** (`vuln-library-demo-cicd`) — baseline `develop` sudah *Completed* |
@@ -109,21 +110,24 @@ Demokan perubahan state pada beberapa temuan:
 Tunjukkan juga ubah **Severity** manual & assign/ comment (jika tersedia).
 
 ## 9 — Scan Comparison
-**Flow 2** · detail: [03-flow-2-cicd-github-actions.md §C](03-flow-2-cicd-github-actions.md#c-saat-demo-live--pr--scan--merge--scan)
+**Flow 2** · detail: [03-flow-2-cicd-github-actions.md §D](03-flow-2-cicd-github-actions.md#d-saat-demo-live)
 
-1. Buat PR `feature/account-improvements` → `develop` (Tab 2).
-2. Tunjukkan Actions berjalan → tunggu selesai (sambil menjelaskan perubahan di PR).
-3. Tab 4 → project `vuln-library-demo-cicd` → **Scans** → pilih scan baru →
-   **Compare** dengan scan baseline `develop` (atau lihat kolom **Status** di hasil scan).
-4. Tunjukkan:
+1. Tab 4 → tunjukkan **Scan #1** `develop` (dijalankan sebelum demo) → filter SAST **SQL Injection** → 4 lokasi.
+2. Tab 1 (:8000) → buktikan: login `admin' --` **berhasil**.
+3. Tab 2 → buat PR **`fix/sql-injection` → `develop`** → tunjukkan *Files changed* (query diganti `?`).
+4. Tunggu scan PR selesai → tunjukkan komentar di PR → **Merge** → Actions menjalankan **Scan #2**.
+   (Sambil menunggu, lanjutkan no. 11 atau 13 memakai project Flow 1.)
+5. Tab 4 → **Scans** → Scan #2 → **Compare** dengan Scan #1:
 
 | Status | Temuan |
 |---|---|
-| **New** | Insecure Randomness & SQL Injection di fitur Reset Password (`ProfileController`) |
-| **Fixed / Resolved** | SQL Injection login, Reflected XSS pencarian |
-| **Recurrent** | Sisanya (Command Injection, Path Traversal, dll.) |
+| **Fixed / Resolved** | SQL Injection di login, search, detail buku, insert review |
+| **New** | Insecure Randomness di fitur Reset Password (`ProfileController`) |
+| **Recurrent** | XSS, Command Injection, Path Traversal, SSRF, XXE, dll. |
 
-> Saat menunggu scan, lanjutkan ke no. 11 atau 13 memakai project Flow 1 supaya tidak ada waktu kosong.
+6. Tab 1b (:8001) → ulangi login `admin' --` → **gagal** ("Invalid username or password").
+   Coba juga search UNION → 0 results. 🗣️ *"Hasil scan sejalan dengan perilaku aplikasi:
+   celah yang ditandai Fixed memang sudah tidak bisa dieksploitasi."*
 
 ## 11 — Security Reporting
 1. Tab 3 → scan → **Generate Report / Export** → pilih **PDF** → pilih section

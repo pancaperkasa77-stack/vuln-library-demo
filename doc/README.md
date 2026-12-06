@@ -36,7 +36,7 @@
 | Repo | https://github.com/pancaperkasa77-stack/vuln-library-demo (public) |
 | `main` | Baseline aplikasi + workflow. Dipakai **Flow 1** (scan manual, push tidak memicu scan) |
 | `develop` | Sama dengan `main`. Dipakai **Flow 2** (scan otomatis saat merge/PR ke sini) |
-| `feature/account-improvements` | Branch untuk demo **Scan Comparison**: 2 celah diperbaiki + 1 celah baru |
+| `fix/sql-injection` | Branch untuk demo Flow 2: **4 SQL Injection diperbaiki** + 1 celah baru (Insecure Randomness) |
 | Workflow | `.github/workflows/security-scan.yml` — trigger: push & PR ke `develop`, manual |
 
 ## File pendukung
@@ -53,4 +53,8 @@
 | `admin` | `admin123` | Admin |
 | `budi` | `budi123` | Member |
 
-Aplikasi lokal: http://localhost:8000
+Aplikasi lokal:
+- http://localhost:8000 — versi **rentan** (`develop`)
+- http://localhost:8001 — versi **fix** (`fix/sql-injection`)
+
+Cara menjalankan keduanya: [03 §E](03-flow-2-cicd-github-actions.md#e-menjalankan-2-versi-aplikasi-lokal-port-8000--8001)
