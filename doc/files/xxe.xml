@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!DOCTYPE catalog [
+  <!ENTITY host SYSTEM "file:///etc/hostname">
+]>
+<catalog>
+  <book>
+    <title>Imported from &host;</title>
+    <author>XXE Demo</author>
+    <year>2024</year>
+  </book>
+</catalog>

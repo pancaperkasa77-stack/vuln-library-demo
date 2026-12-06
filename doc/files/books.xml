@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<catalog>
+  <book>
+    <title>Working Effectively with Legacy Code</title>
+    <author>Michael Feathers</author>
+    <year>2004</year>
+  </book>
+  <book>
+    <title>Accelerate</title>
+    <author>Nicole Forsgren</author>
+    <year>2018</year>
+  </book>
+</catalog>
