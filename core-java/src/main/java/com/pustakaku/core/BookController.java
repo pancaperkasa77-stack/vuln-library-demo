@@ -11,18 +11,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Controller
 public class BookController {
 
     private static final Logger log = LogManager.getLogger(BookController.class);
-    private static final Set<String> SORT_COLUMNS =
-            new HashSet<>(Arrays.asList("title", "author", "year"));
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -34,14 +29,25 @@ public class BookController {
                          Model model) {
         log.info("Pencarian buku: " + q + " | UA: " + userAgent);
 
-        String orderBy = SORT_COLUMNS.contains(sort) ? sort : "title";
-
-        String sql = "SELECT id, title, author, year, cover FROM books WHERE title LIKE ? ORDER BY "
-                + orderBy;
+        String column;
+        String sql;
+        switch (sort) {
+            case "author":
+                column = "author";
+                sql = "SELECT id, title, author, year, cover FROM books WHERE title LIKE ? ORDER BY author";
+                break;
+            case "year":
+                column = "year";
+                sql = "SELECT id, title, author, year, cover FROM books WHERE title LIKE ? ORDER BY year";
+                break;
+            default:
+                column = "title";
+                sql = "SELECT id, title, author, year, cover FROM books WHERE title LIKE ? ORDER BY title";
+        }
         List<Map<String, Object>> books = jdbc.queryForList(sql, "%" + q + "%");
 
         model.addAttribute("q", q);
-        model.addAttribute("sort", orderBy);
+        model.addAttribute("sort", column);
         model.addAttribute("books", books);
         return "books";
     }
