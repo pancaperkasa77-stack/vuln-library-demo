@@ -151,38 +151,50 @@ Bonus: di :8001 buka **Profile** → tombol **Reset password** (fitur baru yang 
 
 ## E. Menjalankan 2 versi aplikasi lokal (port 8000 & 8001)
 
+Prasyarat: **Docker Desktop** sudah jalan (status *Engine running*). Semua perintah
+di bawah dijalankan di **PowerShell**. Repo lokal ada di `D:\prp-ai\checkmarx_lab`.
+
 Versi fix dijalankan dari **git worktree** (`.worktrees/fixed`, tidak ikut ter-push).
 
-```bash
-cd ~/prp-lab/checkmarx-lab
-git checkout develop
+Versi rentan (port 8000) — dibuild dari `main`, karena `develop` sudah berisi fix:
+
+```powershell
+cd D:\prp-ai\checkmarx_lab
+git checkout main
 docker compose -p pustakaku-vuln up -d --build
 ```
 
-```bash
-cd ~/prp-lab/checkmarx-lab
+Versi fix (port 8001):
+
+```powershell
+cd D:\prp-ai\checkmarx_lab
 git worktree add .worktrees/fixed fix/sql-injection     # sekali saja; lewati jika sudah ada
-cd .worktrees/fixed
-APP_PORT=8001 IMAGE_TAG=fixed docker compose -p pustakaku-fixed up -d --build
+cd .worktrees\fixed
+$env:APP_PORT="8001"; $env:IMAGE_TAG="fixed"
+docker compose -p pustakaku-fixed up -d --build
+Remove-Item Env:APP_PORT, Env:IMAGE_TAG
 ```
 
 | URL | Versi | Compose project |
 |---|---|---|
-| http://localhost:8000 | Rentan (`develop` sebelum fix) | `pustakaku-vuln` |
+| http://localhost:8000 | Rentan (`main`) | `pustakaku-vuln` |
 | http://localhost:8001 | Fix (`fix/sql-injection`) | `pustakaku-fixed` |
+
+Setelah laptop restart: buka Docker Desktop dulu, lalu jalankan lagi perintah
+`up -d` di atas **tanpa** `--build` (image sudah ada, start ±30 detik).
 
 Reset data (setelah latihan):
 
-```bash
-cd ~/prp-lab/checkmarx-lab && docker compose -p pustakaku-vuln up -d --force-recreate
-cd ~/prp-lab/checkmarx-lab/.worktrees/fixed && APP_PORT=8001 IMAGE_TAG=fixed docker compose -p pustakaku-fixed up -d --force-recreate
+```powershell
+cd D:\prp-ai\checkmarx_lab; docker compose -p pustakaku-vuln up -d --force-recreate
+cd D:\prp-ai\checkmarx_lab\.worktrees\fixed; $env:APP_PORT="8001"; $env:IMAGE_TAG="fixed"; docker compose -p pustakaku-fixed up -d --force-recreate; Remove-Item Env:APP_PORT, Env:IMAGE_TAG
 ```
 
 Mematikan keduanya:
 
-```bash
-cd ~/prp-lab/checkmarx-lab && docker compose -p pustakaku-vuln down
-cd ~/prp-lab/checkmarx-lab/.worktrees/fixed && docker compose -p pustakaku-fixed down
+```powershell
+cd D:\prp-ai\checkmarx_lab; docker compose -p pustakaku-vuln down
+cd D:\prp-ai\checkmarx_lab\.worktrees\fixed; docker compose -p pustakaku-fixed down
 ```
 
 > Port 8000 tetap menjalankan versi rentan walaupun `develop` di GitHub sudah di-merge —
@@ -194,10 +206,11 @@ cd ~/prp-lab/checkmarx-lab/.worktrees/fixed && docker compose -p pustakaku-fixed
 
 Setelah PR di-merge, `develop` berisi fix. Untuk gladi ulang:
 
-```bash
-cd ~/prp-lab/checkmarx-lab
+```powershell
+cd D:\prp-ai\checkmarx_lab
 git fetch origin
-git checkout develop && git reset --hard origin/main && git push --force-with-lease origin develop
+git checkout develop; git reset --hard origin/main; git push --force-with-lease origin develop
+git checkout main
 ```
 
 `main` tetap versi rentan, jadi `develop` kembali sama dengan `main`. Branch

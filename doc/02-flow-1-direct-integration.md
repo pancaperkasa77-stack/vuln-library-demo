@@ -95,12 +95,11 @@ Klik **Finish/Import**. Project akan bernama mirip `pancaperkasa77-stack/vuln-li
 
 ### B3. Upload ZIP (bagian kedua kriteria 1)
 1. Buat ZIP dari source code:
-   ```bash
-   cd ~/prp-lab/checkmarx-lab
-   git archive --format=zip -o ~/vuln-library-demo.zip main
+   ```powershell
+   cd D:\prp-ai\checkmarx_lab
+   git archive --format=zip -o "$HOME\Desktop\vuln-library-demo.zip" main
    ```
-   File ZIP ada di `~/vuln-library-demo.zip` (bisa dibuka dari Windows lewat
-   `\\wsl$\Ubuntu\home\panca\`).
+   File ZIP ada di Desktop: `vuln-library-demo.zip`.
 2. Checkmarx One → **Projects** → **Create Project** → nama `vuln-library-demo-zip`.
 3. **New Scan** → **Upload File** → pilih ZIP → pilih semua engine → **Run Scan**.
 
