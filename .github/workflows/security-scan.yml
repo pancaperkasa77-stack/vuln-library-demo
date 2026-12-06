@@ -45,7 +45,7 @@ jobs:
             ${{ secrets.CX_API_KEY != '' && format('--apikey {0}', secrets.CX_API_KEY) || '' }}
             --report-format sarif,summaryHTML
             --output-path .
-            --tags cicd,github-actions
+            --tags cicd,github-actions,commit:${{ github.event.pull_request.head.sha || github.sha }},event:${{ github.event_name }}
             --scs-repo-url ${{ github.server_url }}/${{ github.repository }}
             --scs-repo-token ${{ secrets.GITHUB_TOKEN }}
 
