@@ -1,15 +1,26 @@
 # 02 — Flow 1: Direct Integration (Checkmarx ⇄ GitHub)
 
-Checkmarx One terhubung langsung ke repo lewat **GitHub App / OAuth**. Setiap push
-atau Pull Request ke branch yang dipilih otomatis mengirim webhook → Checkmarx
-langsung scan. **Tidak perlu pipeline / YAML apa pun.**
+Checkmarx One terhubung langsung ke repo lewat **GitHub App / OAuth**, lalu mengambil
+source code dari branch `main` **langsung dari GitHub**. Tidak perlu pipeline / YAML.
 
-Dipakai untuk kriteria: **1** (scan dari repository), **12** (integrasi GitHub),
-dan sebagai **baseline** untuk kriteria 3–8, 11, 13, 14.
+Di demo ini **Scan Trigger (push/PR) sengaja dimatikan**:
+
+| | Flow 1 — Direct | Flow 2 — CI/CD |
+|---|---|---|
+| Cara memicu scan | **Manual** dari Checkmarx One (Run Scan dari repo) | **Otomatis** saat merge / PR ke `develop` |
+| Branch | `main` | `develop` |
+| Push ke `main` | ❌ tidak memicu scan | – |
+| Project | `pancaperkasa77-stack/vuln-library-demo` (hasil import) | `vuln-library-demo-cicd` |
+
+Dengan begitu, **satu-satunya scan otomatis berasal dari GitHub Actions** (Flow 2), dan
+penonton bisa melihat perbedaan jelas antara scan on-demand dan scan di pipeline.
+
+Dipakai untuk kriteria: **1** (scan dari repository & upload ZIP), dan sebagai
+**baseline** untuk kriteria 2–8, 11, 13, 14.
 
 ```
-Developer push ke main ──► GitHub ──(webhook)──► Checkmarx One
-                                                   └─ project: vuln-library-demo
+Checkmarx One ── Run Scan (manual) ──► ambil code dari GitHub (branch main)
+                                         └─ project: vuln-library-demo
 ```
 
 ---
@@ -31,11 +42,11 @@ Centang hanya **`vuln-library-demo`**.
 
 | Setting | Nilai | Alasan |
 |---|---|---|
-| **Scan Trigger: Push, Pull request** | ✅ ON | Inti Flow 1: scan otomatis via webhook |
-| **Add Git commit ID to scan tags** | ✅ ON | Tiap scan terlihat berasal dari commit mana (bagus untuk demo) |
-| **Pull Request Decoration** | ✅ ON | Hasil scan muncul sebagai komentar di PR |
+| **Scan Trigger: Push, Pull request** | ⬜ **OFF** | Push ke `main` tidak memicu scan. Scan otomatis hanya dari GitHub Actions di `develop` |
+| **Add Git commit ID to scan tags** | ✅ ON | Tiap scan terlihat berasal dari commit mana |
+| **Pull Request Decoration** | ⬜ OFF | Komentar PR sudah ditangani GitHub Actions (Flow 2) |
 | **AI Triage & Remediation** | ⬜ OFF (opsional) | Nyalakan hanya kalau tenant punya lisensinya & ingin dipamerkan |
-| **Rule & LLM based analysis** | ⬜ OFF (opsional) | Sama seperti di atas |
+| **Checkmarx Fusion / Rule & LLM based analysis** | ⬜ OFF (opsional) | Sama seperti di atas |
 | **SAST** | ✅ ON | Kriteria 3–7 |
 | **Incremental Scan** | ⬜ OFF | Full scan agar semua temuan muncul |
 | **SCA** | ✅ ON | Kriteria 14 |
@@ -49,10 +60,7 @@ Centang hanya **`vuln-library-demo`**.
 > di bawah SCA. Nyalakan semua yang tersedia di lisensi kamu.
 
 ### Step 5 — Select Branches
-Pilih **`main` saja**.
-
-> ⚠️ **Jangan pilih `develop`.** `develop` dipakai Flow 2 (GitHub Actions). Kalau dipilih
-> di sini juga, satu push ke `develop` akan memicu **dua scan** sekaligus.
+Pilih **`main` saja** (branch yang akan di-scan saat Run Scan).
 
 ### Step 6 — Scan Upon Creation
 ✅ **ON** → scan pertama langsung berjalan begitu project dibuat. Ini menjadi baseline.
@@ -61,35 +69,29 @@ Klik **Finish/Import**. Project akan bernama mirip `pancaperkasa77-stack/vuln-li
 
 ### Verifikasi
 1. Checkmarx One → **Projects** → buka project hasil import.
-2. Tab **Scans** → ada scan dengan status *Running* lalu *Completed*.
-3. GitHub repo → **Settings** → **Webhooks** → harus ada webhook ke domain Checkmarx
-   dengan centang hijau di *Recent Deliveries*.
+2. Tab **Scans** → scan pertama berstatus *Running* lalu *Completed*.
+3. Uji bahwa push **tidak** memicu scan: push satu commit kecil ke `main` → setelah
+   1 menit tidak ada scan baru di project ini. ✅
+
+> Kalau scan tetap muncul setelah push, buka **Project Settings → Repository/Integration**
+> di Checkmarx One dan pastikan Scan Trigger OFF.
 
 ---
 
 ## B. Saat demo (live)
 
-### B1. Tunjukkan bahwa tidak ada pipeline
-- Buka repo di GitHub → tunjukkan **Settings → Webhooks** (atau **GitHub Apps**).
-- *"Checkmarx terhubung langsung ke repository. Developer cukup push — tidak perlu
-  mengubah pipeline apa pun."*
+### B1. Tunjukkan koneksi ke GitHub
+- Checkmarx One → project → **Settings** / **Repository** → tunjukkan repo GitHub dan branch `main`.
+- 🗣️ *"Checkmarx terhubung langsung ke repository. Tim security bisa scan kapan saja
+  tanpa mengubah pipeline developer."*
 
-### B2. Picu scan dengan push ke `main`
-Buat perubahan kecil langsung dari GitHub web (paling cepat & terlihat penonton):
+### B2. Jalankan scan dari repository
+1. Checkmarx One → project hasil import → **Run Scan** / **New Scan**.
+2. Pastikan sumber **Git repository** dengan branch **`main`** → pilih engine → **Run**.
+3. Tab **Scans** → scan baru *Running* dengan tag commit ID.
 
-1. GitHub → buka `README.md` di branch `main` → ikon ✏️ **Edit**.
-2. Tambahkan satu baris, mis. `Last updated: <tanggal hari ini>`.
-3. **Commit changes** → *Commit directly to the main branch*.
-4. Pindah ke Checkmarx One → project → **Scans** → scan baru muncul dalam ±10–30 detik,
-   dengan tag commit ID.
-
-Atau dari terminal:
-
-```bash
-cd ~/prp-lab/checkmarx-lab
-git checkout main && git pull
-echo "" >> README.md && git commit -am "Update README" && git push origin main
-```
+> Scan butuh beberapa menit. Saat menunggu, buka hasil scan baseline yang sudah
+> selesai untuk lanjut ke kriteria 2–8.
 
 ### B3. Upload ZIP (bagian kedua kriteria 1)
 1. Buat ZIP dari source code:

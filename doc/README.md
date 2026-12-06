@@ -5,7 +5,7 @@
 | File | Isi | Kapan dipakai |
 |---|---|---|
 | [01-persiapan.md](01-persiapan.md) | Setup Checkmarx One, OAuth client, GitHub secrets, cek aplikasi lokal | H-1 / sebelum demo |
-| [02-flow-1-direct-integration.md](02-flow-1-direct-integration.md) | Flow 1: Checkmarx terhubung langsung ke repo GitHub (webhook) | Setup + saat demo |
+| [02-flow-1-direct-integration.md](02-flow-1-direct-integration.md) | Flow 1: Checkmarx terhubung langsung ke repo GitHub, scan **manual** dari branch `main` | Setup + saat demo |
 | [03-flow-2-cicd-github-actions.md](03-flow-2-cicd-github-actions.md) | Flow 2: scan lewat GitHub Actions saat merge ke `develop` | Setup + saat demo |
 | [04-skenario-demo.md](04-skenario-demo.md) | **Skrip demo live** urut kriteria 1–14 (apa yang diklik & diucapkan) | Saat demo |
 | [05-cara-test-kerentanan.md](05-cara-test-kerentanan.md) | Daftar celah + cara membuktikannya di aplikasi | Saat demo / Q&A |
@@ -14,13 +14,14 @@
 ## Gambaran besar
 
 ```
-                         ┌──────────────── FLOW 1: DIRECT ────────────────┐
+                         ┌──────────────── FLOW 1: DIRECT (manual) ───────┐
                          │                                                │
- push / PR ke main ──────► GitHub webhook ──► Checkmarx One (Repo Import) │
-                         │                    project: vuln-library-demo  │
+ Run Scan di Checkmarx ──► ambil code GitHub ──► Checkmarx One            │
+ (push ke main TIDAK     │  branch main          project: vuln-library-   │
+  memicu scan)           │                                demo          │
                          └────────────────────────────────────────────────┘
 
-                         ┌──────────────── FLOW 2: CI/CD ─────────────────┐
+                         ┌──────────────── FLOW 2: CI/CD (otomatis) ──────┐
                          │                                                │
  merge / PR ke develop ──► GitHub Actions ──► Checkmarx CLI (action)      │
                          │  security-scan.yml  project: vuln-library-     │
@@ -33,8 +34,8 @@
 | Item | Nilai |
 |---|---|
 | Repo | https://github.com/pancaperkasa77-stack/vuln-library-demo (public) |
-| `main` | Baseline aplikasi + workflow. Dipakai **Flow 1** |
-| `develop` | Sama dengan `main`. Dipakai **Flow 2** (workflow jalan di sini) |
+| `main` | Baseline aplikasi + workflow. Dipakai **Flow 1** (scan manual, push tidak memicu scan) |
+| `develop` | Sama dengan `main`. Dipakai **Flow 2** (scan otomatis saat merge/PR ke sini) |
 | `feature/account-improvements` | Branch untuk demo **Scan Comparison**: 2 celah diperbaiki + 1 celah baru |
 | Workflow | `.github/workflows/security-scan.yml` — trigger: push & PR ke `develop`, manual |
 

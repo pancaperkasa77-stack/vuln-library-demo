@@ -32,8 +32,9 @@ Pastikan juga: data aplikasi sudah di-reset, PR demo **belum** dibuat, ZIP sudah
 ## 1 — Source Code Scanning
 **Flow 1 + ZIP** · detail: [02-flow-1-direct-integration.md](02-flow-1-direct-integration.md)
 
-1. **Dari repository:** Tab 2 → edit README di `main` → commit. Tab 3 → **Scans** → scan baru
-   otomatis muncul. 🗣️ *"Tanpa pipeline — terhubung langsung ke GitHub."*
+1. **Dari repository:** Tab 3 → **Run Scan** dari repository branch `main` → scan baru
+   *Running*. 🗣️ *"Checkmarx mengambil code langsung dari GitHub — tanpa pipeline,
+   bisa dijalankan tim security kapan saja."*
 2. **Upload ZIP:** project `vuln-library-demo-zip` → tunjukkan **New Scan → Upload File**.
    Buka hasil scan ZIP yang sudah selesai.
 
@@ -136,8 +137,9 @@ Tunjukkan juga ubah **Severity** manual & assign/ comment (jika tersedia).
    - **Komentar PR decoration** Checkmarx
 2. **Merge pull request** → tab **Actions** → run baru (event *push* ke `develop`).
 3. Tunjukkan file `.github/workflows/security-scan.yml` singkat.
-4. 🗣️ *"Dua pola integrasi: langsung (Flow 1) untuk visibilitas tanpa ubah pipeline, dan
-   via CI/CD (Flow 2) untuk security gate di pipeline. Pola yang sama tersedia untuk GitLab."*
+4. 🗣️ *"Dua pola integrasi: langsung ke repository (Flow 1) untuk scan on-demand tanpa
+   mengubah pipeline, dan via CI/CD (Flow 2) yang otomatis scan setiap kali kode
+   di-merge ke develop. Pola yang sama tersedia untuk GitLab."*
 
 ## 13 — Dashboard & Analytics
 1. Checkmarx One → **Dashboard** / **Analytics**.

@@ -14,9 +14,10 @@
 
 | Masalah | Solusi |
 |---|---|
-| Push tidak memicu scan | GitHub → Settings → Webhooks → cek *Recent Deliveries*. Pastikan branch `main` dipilih di setting project Checkmarx |
-| Satu push memicu 2 scan | `develop` ikut dipilih di Flow 1. Hapus `develop` dari branch list project Flow 1 |
-| PR tidak dikomentari | Pull Request Decoration harus ON; PR decoration Flow 1 hanya untuk PR ke branch yang dipantau (`main`) |
+| Push ke `main` tidak memicu scan | **Normal** — Scan Trigger sengaja OFF. Jalankan scan manual dengan **Run Scan** |
+| Push ke `main` malah memicu scan | Scan Trigger masih ON → matikan di setting project/integrasi Checkmarx |
+| Run Scan gagal mengambil code | Cek koneksi GitHub di Checkmarx (authorize ulang GitHub App/OAuth) & branch `main` terpilih |
+| Satu push ke `develop` memicu 2 scan | Scan Trigger Flow 1 ON dan `develop` ikut dipilih. Matikan trigger / hapus `develop` |
 
 ## Flow 2 — GitHub Actions
 
