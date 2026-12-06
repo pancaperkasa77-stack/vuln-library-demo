@@ -21,6 +21,13 @@
       <span>Phone</span><b th:text="${member.PHONE}">phone</b>
       <span>Address</span><b th:text="${member.ADDRESS}">address</b>
     </div>
+    <form method="post" action="/profile/reset-password" style="margin-top:8px">
+      <input type="hidden" name="username" th:value="${member.USERNAME}">
+      <button class="btn btn-ghost" type="submit">Reset password</button>
+    </form>
+    <div class="alert alert-ok" style="margin-top:16px" th:if="${resetToken != null}">
+      Temporary password: <b th:text="${resetToken}">token</b>
+    </div>
   </div>
 </main>
 </body>

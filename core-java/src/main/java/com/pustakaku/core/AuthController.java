@@ -31,9 +31,9 @@ public class AuthController {
                         @RequestParam String password,
                         @RequestParam(defaultValue = "/books") String next,
                         HttpSession session, Model model) throws Exception {
-        String sql = "SELECT * FROM users WHERE username = '" + username
-                + "' AND password = '" + md5(password) + "'";
-        List<Map<String, Object>> rows = jdbc.queryForList(sql);
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT * FROM users WHERE username = ? AND password = ?",
+                username, md5(password));
 
         if (!rows.isEmpty()) {
             session.setAttribute("user", rows.get(0).get("USERNAME"));

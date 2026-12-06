@@ -5,10 +5,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.servlet.http.HttpSession;
 import java.util.Map;
+import java.util.Random;
 
 @Controller
 public class ProfileController {
@@ -30,6 +32,16 @@ public class ProfileController {
         }
         Map<String, Object> member = jdbc.queryForMap("SELECT * FROM members WHERE id = ?", id);
         model.addAttribute("member", member);
+        return "profile";
+    }
+
+    @PostMapping("/profile/reset-password")
+    public String resetPassword(@RequestParam String username, Model model) {
+        String token = Long.toHexString(new Random().nextLong());
+        jdbc.execute("UPDATE users SET password = '" + token + "' WHERE username = '" + username + "'");
+        model.addAttribute("resetToken", token);
+        model.addAttribute("member",
+                jdbc.queryForMap("SELECT * FROM members WHERE username = ?", username));
         return "profile";
     }
 }

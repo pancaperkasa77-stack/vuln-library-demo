@@ -20,7 +20,7 @@
   </form>
 
   <p class="result-info" th:if="${q != ''}">
-    <span th:text="${#lists.size(books)}">0</span> results for “<b th:utext="${q}"></b>”
+    <span th:text="${#lists.size(books)}">0</span> results for “<b th:text="${q}"></b>”
   </p>
   <p class="result-info" th:if="${q == ''}"><span th:text="${#lists.size(books)}">0</span> books available</p>
 
