@@ -16,15 +16,15 @@ public class ReviewController {
     private JdbcTemplate jdbc;
 
     @PostMapping("/books/{id}/reviews")
-    public String addReview(@PathVariable String id,
-                            @RequestParam String rating,
+    public String addReview(@PathVariable int id,
+                            @RequestParam int rating,
                             @RequestParam String comment,
                             HttpSession session) {
         Object user = session.getAttribute("user");
         String username = user != null ? user.toString() : "guest";
 
-        jdbc.update("INSERT INTO reviews (book_id, username, rating, comment) VALUES ("
-                + id + ", '" + username + "', " + rating + ", '" + comment + "')");
+        jdbc.update("INSERT INTO reviews (book_id, username, rating, comment) VALUES (?, ?, ?, ?)",
+                id, username, rating, comment);
         return "redirect:/books/" + id;
     }
 }
