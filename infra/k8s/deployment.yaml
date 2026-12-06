@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pustakaku-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pustakaku-core
+  template:
+    metadata:
+      labels:
+        app: pustakaku-core
+    spec:
+      hostNetwork: true
+      containers:
+        - name: core-java
+          image: pustakaku/core-java:latest
+          ports:
+            - containerPort: 8080
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            allowPrivilegeEscalation: true
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "Pustaka#DbPass2024!"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pustakaku-core
+spec:
+  type: LoadBalancer
+  selector:
+    app: pustakaku-core
+  ports:
+    - port: 80
+      targetPort: 8080

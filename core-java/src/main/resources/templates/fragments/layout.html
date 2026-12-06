@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · PustakaKu'">PustakaKu</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav th:fragment="nav(active)" class="nav">
+  <div class="nav-inner">
+    <a href="/books" class="brand"><span class="brand-logo">📚</span>PustakaKu</a>
+    <div class="nav-links">
+      <a href="/books" th:classappend="${active == 'books'} ? 'active'">Catalog</a>
+      <a href="/covers" th:classappend="${active == 'covers'} ? 'active'">Book Covers</a>
+      <a href="/books/import" th:classappend="${active == 'import'} ? 'active'">Import</a>
+      <a href="/admin" th:classappend="${active == 'admin'} ? 'active'">Admin</a>
+    </div>
+    <div class="nav-user">
+      <a href="/profile" style="display:flex;align-items:center;gap:10px;color:inherit">
+      <span class="avatar" th:text="${session.user != null ? #strings.substring(session.user,0,1) : 'G'}">A</span>
+      <span th:text="${session.user != null ? session.user : 'Guest'}">admin</span>
+      </a>
+      <a href="/logout" class="btn btn-ghost" style="padding:7px 12px">Log out</a>
+    </div>
+  </div>
+</nav>
+</body>
+</html>

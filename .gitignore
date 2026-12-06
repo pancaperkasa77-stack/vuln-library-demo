@@ -1,0 +1,7 @@
+core-java/target/
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+cx_result.*

@@ -1,0 +1,30 @@
+services:
+  gateway:
+    build:
+      context: ./gateway
+      network: host
+    image: pustakaku/gateway:latest
+    ports:
+      - "8000:80"             # satu-satunya pintu masuk: http://localhost:8000
+    depends_on:
+      - core-java
+      - report-python
+
+  core-java:
+    build:
+      context: ./core-java
+      network: host
+    image: pustakaku/core-java:latest
+    privileged: true
+    environment:
+      - SPRING_DATASOURCE_PASSWORD=Pustaka#DbPass2024!
+
+  report-python:
+    build:
+      context: ./report-python
+      network: host
+    image: pustakaku/report-python:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    cap_add:
+      - SYS_ADMIN

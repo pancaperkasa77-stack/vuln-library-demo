@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('Sign in')"></head>
+<body>
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <div class="brand" style="color:#fff"><span class="brand-logo" style="background:rgba(255,255,255,.2)">📚</span>PustakaKu</div>
+    <div>
+      <h2>Thousands of books,<br>one place.</h2>
+      <p>Search, borrow, and manage your digital library collection with ease.</p>
+    </div>
+    <small style="opacity:.7">© 2026 PustakaKu</small>
+  </section>
+  <section class="auth-form">
+    <div class="card">
+      <h1>Welcome back 👋</h1>
+      <p style="color:var(--muted);margin:0 0 24px">Sign in to your library member account</p>
+      <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+      <form method="post" action="/login">
+        <input type="hidden" name="next" th:value="${next}">
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" placeholder="e.g. admin" autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-block" type="submit">Sign in</button>
+      </form>
+      <p class="hint">Test account: <b>admin</b> / <b>admin123</b></p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

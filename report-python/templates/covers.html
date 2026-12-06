@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Book Covers</h1>
+  <p>Manage cover images for the library collection</p>
+</div>
+{% if message %}<div class="alert alert-ok">✅ {{ message }}</div>{% endif %}
+{% if fetched is defined and fetched is not none %}
+<div class="card" style="margin-bottom:20px">
+  <h3 style="margin-top:0">Fetched from {{ url }}</h3>
+  <div class="terminal">{{ fetched }}</div>
+</div>
+{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0">Upload a new cover</h3>
+    <form method="post" action="/covers/upload" enctype="multipart/form-data">
+      <div class="dropzone">🖼️<br>Choose a cover image (JPG/PNG)<br><br>
+        <input type="file" name="cover" required>
+      </div>
+      <button class="btn btn-block" type="submit">Upload cover</button>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:24px 0">
+    <h3 style="margin-top:0">Import from URL</h3>
+    <form method="post" action="/covers/fetch">
+      <div class="field">
+        <input class="input" name="url" placeholder="https://example.com/cover.png" required>
+      </div>
+      <button class="btn btn-ghost btn-block" type="submit">Fetch cover</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Stored files <span style="color:var(--muted);font-weight:400">({{ covers|length }})</span></h3>
+    <ul class="file-list">
+    {% for c in covers %}
+      <li>
+        <img class="thumb" src="/covers/download?file={{ c }}" alt="">
+        <span class="grow">{{ c }}</span>
+        <a class="btn btn-ghost" style="padding:6px 12px" href="/covers/download?file={{ c }}">Download</a>
+      </li>
+    {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

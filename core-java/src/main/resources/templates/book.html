@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head(${book.TITLE})"></head>
+<body>
+<nav th:replace="fragments/layout :: nav('books')"></nav>
+<main class="container">
+  <a class="back" href="/books">← Back to catalog</a>
+  <div class="detail">
+    <img class="cover-img detail-cover" th:src="@{/covers/download(file=${book.COVER})}" th:alt="${book.TITLE}">
+    <div>
+      <span class="badge">● Available</span>
+      <h1 th:text="${book.TITLE}">Judul</h1>
+      <p style="color:var(--muted);margin:0">by <b th:text="${book.AUTHOR}" style="color:var(--text)">Penulis</b></p>
+      <div class="meta-list">
+        <span>Published</span><b th:text="${book.YEAR}">2000</b>
+        <span>Book ID</span><b th:text="'PK-' + ${book.ID}">PK-1</b>
+        <span>Cover file</span><b th:text="${book.COVER}">cover.jpg</b>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" onclick="alert('Book borrowed successfully')">📖 Borrow</button>
+        <a class="btn btn-ghost" th:href="@{/covers/download(file=${book.COVER})}">⬇️ Download cover</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="reviews">
+    <h2>Reviews <span style="color:var(--muted);font-weight:400" th:text="'(' + ${#lists.size(reviews)} + ')'">(0)</span></h2>
+    <div class="grid-2">
+      <form class="card" method="post" th:action="@{/books/{id}/reviews(id=${book.ID})}">
+        <h3 style="margin-top:0">Write a review</h3>
+        <div class="field">
+          <label for="rating">Rating</label>
+          <select class="input" id="rating" name="rating">
+            <option value="5">★★★★★  Excellent</option>
+            <option value="4">★★★★☆  Good</option>
+            <option value="3">★★★☆☆  Okay</option>
+            <option value="2">★★☆☆☆  Poor</option>
+            <option value="1">★☆☆☆☆  Bad</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="comment">Comment</label>
+          <textarea class="input" id="comment" name="comment" rows="4" placeholder="What did you think of this book?"></textarea>
+        </div>
+        <button class="btn" type="submit">Post review</button>
+      </form>
+      <div>
+        <div class="card review" th:each="r : ${reviews}">
+          <div class="review-head">
+            <span class="avatar" th:text="${#strings.substring(r.USERNAME,0,1)}">B</span>
+            <b th:text="${r.USERNAME}">budi</b>
+            <span class="stars" th:text="${#strings.repeat('★', r.RATING)}">★★★★★</span>
+          </div>
+          <p th:utext="${r.COMMENT}">Comment</p>
+        </div>
+        <div class="card empty" th:if="${reviews.isEmpty()}">No reviews yet. Be the first!</div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

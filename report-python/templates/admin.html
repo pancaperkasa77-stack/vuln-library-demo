@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Admin Panel</h1>
+  <p>Librarian tools for system maintenance</p>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-top:0">🖥️ Server Connectivity Check</h3>
+    <p style="color:var(--muted);margin-top:0">Make sure the database and storage servers are reachable.</p>
+    <form method="get" action="/admin/ping" class="search" style="margin:0">
+      <input class="input" name="host" value="{{ host }}" placeholder="e.g. 127.0.0.1">
+      <button class="btn" type="submit">Ping</button>
+    </form>
+    {% if output is not none %}
+    <div class="terminal"><span class="prompt">$ ping -c 2 {{ host }}</span>
+{{ output }}</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">💬 Welcome Message</h3>
+    <p style="color:var(--muted);margin-top:0">Preview the welcome message for new members.</p>
+    <form method="get" action="/greeting" class="search" style="margin:0">
+      <input class="input" name="name" placeholder="Member name">
+      <button class="btn" type="submit">Preview</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

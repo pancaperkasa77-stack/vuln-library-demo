@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('Catalog')"></head>
+<body>
+<nav th:replace="fragments/layout :: nav('books')"></nav>
+<main class="container">
+  <div class="page-head">
+    <h1>Book Catalog</h1>
+    <p>Find your next favorite book in the PustakaKu collection</p>
+  </div>
+
+  <form class="search" method="get" action="/books">
+    <input class="input" name="q" th:value="${q}" placeholder="🔍  Search by title...">
+    <select class="input" name="sort">
+      <option value="title" th:selected="${sort == 'title'}">Sort: Title</option>
+      <option value="author" th:selected="${sort == 'author'}">Sort: Author</option>
+      <option value="year" th:selected="${sort == 'year'}">Sort: Year</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+
+  <p class="result-info" th:if="${q != ''}">
+    <span th:text="${#lists.size(books)}">0</span> results for “<b th:utext="${q}"></b>”
+  </p>
+  <p class="result-info" th:if="${q == ''}"><span th:text="${#lists.size(books)}">0</span> books available</p>
+
+  <div class="books" th:if="${!books.isEmpty()}">
+    <a class="book" th:each="b : ${books}" th:href="@{/books/{id}(id=${b.ID})}">
+      <img class="cover-img" th:src="@{/covers/download(file=${b.COVER})}" th:alt="${b.TITLE}">
+      <div class="book-body">
+        <p class="book-title" th:text="${b.TITLE}">Judul</p>
+        <p class="book-meta"><span th:text="${b.AUTHOR}">Penulis</span> · <span th:text="${b.YEAR}">2000</span></p>
+      </div>
+    </a>
+  </div>
+  <div class="card empty" th:if="${books.isEmpty()}">📭 No books found. Try a different keyword.</div>
+</main>
+</body>
+</html>

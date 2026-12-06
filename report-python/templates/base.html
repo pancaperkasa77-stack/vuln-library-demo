@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · PustakaKu</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/books" class="brand"><span class="brand-logo">📚</span>PustakaKu</a>
+    <div class="nav-links">
+      <a href="/books">Catalog</a>
+      <a href="/covers" class="{{ 'active' if active == 'covers' }}">Book Covers</a>
+      <a href="/books/import">Import</a>
+      <a href="/admin" class="{{ 'active' if active == 'admin' }}">Admin</a>
+    </div>
+    <div class="nav-user">
+      <a href="/profile" style="display:flex;align-items:center;gap:10px;color:inherit"><span class="avatar">L</span><span>Librarian</span></a>
+      <a href="/logout" class="btn btn-ghost" style="padding:7px 12px">Log out</a>
+    </div>
+  </div>
+</nav>
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

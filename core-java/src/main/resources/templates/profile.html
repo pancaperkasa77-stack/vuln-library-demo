@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('My Profile')"></head>
+<body>
+<nav th:replace="fragments/layout :: nav('profile')"></nav>
+<main class="container">
+  <div class="page-head">
+    <h1>Member Profile</h1>
+    <p>Your library membership details</p>
+  </div>
+  <div class="card profile">
+    <div class="profile-head">
+      <span class="avatar avatar-lg" th:text="${#strings.substring(member.FULL_NAME,0,1)}">A</span>
+      <div>
+        <h2 th:text="${member.FULL_NAME}" style="margin:0">Name</h2>
+        <span style="color:var(--muted)" th:text="'@' + ${member.USERNAME} + ' · Member #' + ${member.ID}">@user</span>
+      </div>
+    </div>
+    <div class="meta-list">
+      <span>Email</span><b th:text="${member.EMAIL}">email</b>
+      <span>Phone</span><b th:text="${member.PHONE}">phone</b>
+      <span>Address</span><b th:text="${member.ADDRESS}">address</b>
+    </div>
+  </div>
+</main>
+</body>
+</html>

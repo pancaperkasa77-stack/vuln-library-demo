@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('Import Books')"></head>
+<body>
+<nav th:replace="fragments/layout :: nav('import')"></nav>
+<main class="container">
+  <div class="page-head">
+    <h1>Import Books</h1>
+    <p>Bulk-add books to the catalog from an XML file</p>
+  </div>
+  <div class="alert alert-ok" th:if="${imported != null}">
+    ✅ Imported <b th:text="${#lists.size(imported)}">0</b> book(s):
+    <span th:each="t, st : ${imported}"><b th:text="${t}">Title</b><span th:if="${!st.last}">, </span></span>
+  </div>
+  <div class="grid-2">
+    <form class="card" method="post" action="/books/import" enctype="multipart/form-data">
+      <h3 style="margin-top:0">Upload XML</h3>
+      <div class="dropzone">📄<br>Choose a catalog file (.xml)<br><br>
+        <input type="file" name="file" accept=".xml" required>
+      </div>
+      <button class="btn btn-block" type="submit">Import</button>
+    </form>
+    <div class="card">
+      <h3 style="margin-top:0">Expected format</h3>
+<pre class="terminal" style="color:#e2e8f0">&lt;catalog&gt;
+  &lt;book&gt;
+    &lt;title&gt;Working Effectively with Legacy Code&lt;/title&gt;
+    &lt;author&gt;Michael Feathers&lt;/author&gt;
+    &lt;year&gt;2004&lt;/year&gt;
+  &lt;/book&gt;
+&lt;/catalog&gt;</pre>
+    </div>
+  </div>
+</main>
+</body>
+</html>
