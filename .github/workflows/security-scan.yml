@@ -1,0 +1,61 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [develop]        # termasuk saat PR di-merge ke develop
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CX_SECRETS: ${{ secrets.CX_CLIENT_ID != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check scanner credentials
+        if: env.HAS_CX_SECRETS != 'true'
+        run: |
+          echo "::warning::Scanner secrets are not configured. Add CX_BASE_URI, CX_TENANT, CX_CLIENT_ID and CX_CLIENT_SECRET in Settings > Secrets and variables > Actions."
+
+      - name: Checkmarx One scan
+        if: env.HAS_CX_SECRETS == 'true'
+        uses: checkmarx/ast-github-action@main
+        with:
+          base_uri: ${{ secrets.CX_BASE_URI }}
+          cx_tenant: ${{ secrets.CX_TENANT }}
+          cx_client_id: ${{ secrets.CX_CLIENT_ID }}
+          cx_client_secret: ${{ secrets.CX_CLIENT_SECRET }}
+          project_name: vuln-library-demo-cicd
+          branch: ${{ github.head_ref || github.ref_name }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          repo_name: ${{ github.event.repository.name }}
+          namespace: ${{ github.repository_owner }}
+          pr_number: ${{ github.event.number }}
+          additional_params: >-
+            --report-format sarif,summaryHTML
+            --output-path .
+            --tags cicd,github-actions
+
+      - name: Upload SARIF to GitHub Security
+        if: always() && env.HAS_CX_SECRETS == 'true'
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: cx_result.sarif
+
+      - name: Upload scan report
+        if: always() && env.HAS_CX_SECRETS == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-report
+          path: cx_result.*
